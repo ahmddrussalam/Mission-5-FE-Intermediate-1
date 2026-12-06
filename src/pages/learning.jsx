@@ -1,16 +1,17 @@
-import { useState } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import Footer from '../components/footer.jsx'
 import Navbar from '../components/navbar.jsx'
 import useIsMobile from '../hooks/useIsMobile.js'
 import { courses } from '../data/courses.jsx'
+import { MODULE_IDS, PASSING_SCORE, VIDEO_COUNT, markModuleDone, useDoneModules } from '../data/learningProgress.js'
 import avatar from '../assets/avatars/avatar-1.png'
 import certificatePreview from '../assets/images/certificate-preview.png'
 import quizSubmit from '../assets/images/quiz-submit.png'
 
 const courseName = 'Foundations of User Experience Design'
-const totalModules = 12
-const lessons = Array(5).fill('Video: Introduction to HR')
+const totalModules = MODULE_IDS.length
+const lessons = Array(VIDEO_COUNT).fill('Video: Introduction to HR')
 const questionText = 'Memikirkan dan mengantisipasi secara teliti adanya user secara tidak sengaja mengutak-atik konfigurasi, namun dapat diatasi dengan membuat default yang mengurangi kepanikan pada user adalah pengertian dari ...'
 const answersText = [
   'Memikirkan tentang default *',
@@ -20,30 +21,26 @@ const answersText = [
 ]
 const questions = Array.from({ length: 10 }, (_, index) => ({ number: index + 1, prompt: questionText, answers: answersText }))
 
-function hasPassedExam(courseId) {
-  try {
-    const stored = JSON.parse(localStorage.getItem('videobelajar-result-UjianAkhir-' + courseId) || 'null')
-    return Number.isInteger(stored?.score) && stored.score >= 80
-  } catch {
-    return false
-  }
-}
-
 function LearningHeader({ completed: forceCompleted = false, courseId }) {
   const [certificateOpen, setCertificateOpen] = useState(false)
-  const completed = forceCompleted || hasPassedExam(courseId)
-  const doneModules = completed ? totalModules : 10
+  const done = useDoneModules(courseId)
+  const completed = forceCompleted || done.has('exam')
+  const doneModules = completed ? totalModules : done.size
   const percent = Math.round((doneModules / totalModules) * 100)
   return (
     <header className="learning-topbar">
       <Link to="/my-courses" className="learning-topbar__back"><span aria-hidden="true">←</span><span>{courseName}</span></Link>
-      <button className="learning-topbar__progress" type="button" aria-expanded={certificateOpen} aria-controls="certificate-progress" onClick={() => setCertificateOpen((open) => !open)}>
-        <span style={{ '--progress': percent + '%' }} /><strong>{doneModules}/{totalModules}</strong><span aria-hidden="true">⌄</span>
-      </button>
+      {completed
+        ? <button className="learning-topbar__trophy" type="button" aria-expanded={certificateOpen} aria-controls="certificate-progress" onClick={() => setCertificateOpen((open) => !open)}>
+          <span className="learning-topbar__trophy-icon" aria-hidden="true">🏆</span><span>Ambil Sertifikat</span><span className="learning-topbar__chevron" aria-hidden="true">⌄</span>
+        </button>
+        : <button className="learning-topbar__progress" type="button" aria-expanded={certificateOpen} aria-controls="certificate-progress" onClick={() => setCertificateOpen((open) => !open)}>
+          <span style={{ '--progress': percent + '%' }} /><strong>{doneModules}/{totalModules}</strong><span aria-hidden="true">⌄</span>
+        </button>}
       <img className="learning-topbar__avatar" src={avatar} alt="Profil" />
-      {certificateOpen && <section className="certificate-popover" id="certificate-progress" role="dialog" aria-labelledby="certificate-progress-title">
-        <h2 id="certificate-progress-title">{percent}% Modul Telah Selesai</h2>
-        <p>{completed ? 'Semua modul sudah selesai. Sertifikat kelas Anda siap diunduh.' : 'Selesaikan Semua Modul Untuk Mendapatkan Sertifikat'}</p>
+      {certificateOpen && <section className={'certificate-popover' + (completed ? ' certificate-popover--done' : '')} id="certificate-progress" role="dialog" aria-labelledby="certificate-progress-title">
+        <h2 id="certificate-progress-title">{completed ? 'Modul sudah selesai' : percent + '% Modul Telah Selesai'}</h2>
+        <p>{completed ? totalModules + ' dari ' + totalModules + ' modul telah selesai, silahkan download sertifikat' : 'Selesaikan Semua Modul Untuk Mendapatkan Sertifikat'}</p>
         {completed
           ? <Link className="btn btn--primary" to={'/learn/' + courseId + '/certificate'}>Ambil Sertifikat</Link>
           : <button className="btn btn--outline" type="button" disabled>Ambil Sertifikat</button>}
@@ -55,26 +52,31 @@ function LearningHeader({ completed: forceCompleted = false, courseId }) {
 function ModuleSidebar({ courseId, active }) {
   const base = '/learn/' + courseId
   const isMobile = useIsMobile()
+  const done = useDoneModules(courseId)
+  const allDone = done.has('exam')
+  const status = (id, icon) => allDone || done.has(id)
+    ? <span className="learning-module__check" aria-label="Selesai">✓</span>
+    : <span className="learning-module__icon" aria-hidden="true">{icon}</span>
   return (
     <aside className="learning-modules">
       <h2>Daftar Modul</h2>
       <details open={!isMobile}>
         <summary>Introduction to HR</summary>
         <div className="learning-module-list">
-          <Link className={active === 'pretest' ? 'learning-module is-active' : 'learning-module'} to={base + '/pretest/rules'}><span className="learning-module__icon">▧</span><span>Pre-Test: Introduction to HR<small>10 Pertanyaan</small></span></Link>
+          <Link className={active === 'pretest' ? 'learning-module is-active' : 'learning-module'} to={base + '/pretest/rules'}>{status('pretest', '▧')}<span>Pre-Test: Introduction to HR<small>10 Pertanyaan</small></span></Link>
           {lessons.map((lesson, index) => (
-            <Link className={active === 'video-' + index ? 'learning-module is-active' : 'learning-module'} to={base} key={lesson + index}>
-              <span className="learning-module__check">✓</span><span>{lesson}<small>12 Menit</small></span>
+            <Link className={active === 'video-' + index ? 'learning-module is-active' : 'learning-module'} to={base + '?video=' + index} key={lesson + index}>
+              {status('video-' + index, '▷')}<span>{lesson}<small>12 Menit</small></span>
             </Link>
           ))}
           <Link className={active === 'summary' ? 'learning-module is-active' : 'learning-module'} to={base + '/summary'}>
-            <span className="learning-module__icon">▧</span><span>Rangkuman: Introduction to HR<small>12 Menit</small></span>
+            {status('summary', '▧')}<span>Rangkuman: Introduction to HR<small>12 Menit</small></span>
           </Link>
           <Link className={active === 'quiz' ? 'learning-module is-active' : 'learning-module'} to={base + '/quiz/rules'}>
-            <span className="learning-module__icon">♧</span><span>Quiz: Introduction to HR<small>10 Pertanyaan</small></span>
+            {status('quiz', '♧')}<span>Quiz: Introduction to HR<small>10 Pertanyaan</small></span>
           </Link>
           <Link className={active === 'exam' ? 'learning-module is-active' : 'learning-module'} to={base + '/exam/rules'}>
-            <span className="learning-module__icon">▧</span><span>Ujian Akhir: Introduction to HR<small>10 Pertanyaan</small></span>
+            {status('exam', '▧')}<span>Ujian Akhir: Introduction to HR<small>10 Pertanyaan</small></span>
           </Link>
         </div>
       </details>
@@ -106,8 +108,17 @@ function LearningShell({ children, courseId, active, className = '', completed =
 }
 
 function Player({ courseId, summary = false }) {
+  const [searchParams] = useSearchParams()
+  const requested = Number(searchParams.get('video'))
+  const video = Number.isInteger(requested) && requested >= 0 && requested < VIDEO_COUNT ? requested : 0
+  const moduleId = summary ? 'summary' : 'video-' + video
+
+  useEffect(() => {
+    markModuleDone(courseId, moduleId)
+  }, [courseId, moduleId])
+
   return (
-    <LearningShell courseId={courseId} active={summary ? 'summary' : 'video-0'} className="learning-player">
+    <LearningShell courseId={courseId} active={moduleId} className="learning-player">
       <main className="learning-main">
         <div className="learning-video"><span aria-hidden="true">▶</span></div>
         {summary ? (
@@ -232,7 +243,7 @@ function Result({ courseId, pretest, exam, completed = false }) {
   if (completed) result = { score: 100, total: 10, correct: 10 }
   if (Number.isInteger(location.state?.score) && location.state.score >= 0 && location.state.score <= 100) result = { ...result, ...location.state }
   if (completed) result = { score: 100, total: 10, correct: 10 }
-  const passed = result.score >= 80
+  const passed = result.score >= PASSING_SCORE
   const base = '/learn/' + courseId + (pretest ? '/pretest' : exam ? '/exam' : '/quiz')
   return (
     <LearningShell courseId={courseId} active={pretest ? 'pretest' : exam ? 'exam' : 'quiz'} className="learning-result" completed={completed}>

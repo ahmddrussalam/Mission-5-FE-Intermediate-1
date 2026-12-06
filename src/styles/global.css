@@ -3688,12 +3688,55 @@ ul {
 .learning-topbar__trophy {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 16px;
+  gap: 8px;
+  margin-left: auto;
+  padding: 8px 14px;
   border: 1px solid var(--learning-green);
-  border-radius: 10px;
-  color: #ffad24;
-  font-size: 20px;
+  border-radius: 8px;
+  background: var(--color-white);
+  color: var(--learning-green);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.learning-topbar__trophy-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+.learning-topbar__chevron {
+  font-size: 16px;
+  line-height: 1;
+}
+.learning-topbar__trophy[aria-expanded="true"] .learning-topbar__chevron {
+  transform: rotate(180deg);
+}
+.certificate-popover--done {
+  width: min(305px, calc(100vw - 32px));
+  padding: 20px;
+}
+.certificate-popover--done h2 {
+  font-size: 16px;
+}
+.certificate-popover--done p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.certificate-popover--done .btn {
+  min-height: 36px;
+  font-size: 13px;
+}
+@media (max-width: 480px) {
+  .learning-topbar__trophy {
+    gap: 4px;
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+  .learning-topbar__trophy-icon,
+  .learning-topbar__chevron {
+    font-size: 13px;
+  }
 }
 .certificate-popover {
   position: fixed;
