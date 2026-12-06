@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import Footer from '../components/footer.jsx'
 import Navbar from '../components/navbar.jsx'
+import { Rating } from '../components/courseCard.jsx'
 import useIsMobile from '../hooks/useIsMobile.js'
 import { courses } from '../data/courses.jsx'
 import { MODULE_IDS, PASSING_SCORE, SECTIONS, SUMMARY_COUNT, VIDEO_COUNT, markModuleDone, useDoneModules } from '../data/learningProgress.js'
@@ -139,7 +140,7 @@ function Player({ courseId, summary = false }) {
               <img src={avatar} alt="" />
               <span><strong>Jenna Ortega</strong><small>Senior Accountant di <b>Gojek</b></small></span>
             </div>
-            <p className="learning-rating">★★★☆☆ <span>3.5 (86)</span></p>
+            <div className="learning-rating"><Rating value={3.5} /><span>3.5 (86)</span></div>
           </section>
         )}
       </main>
@@ -312,8 +313,11 @@ function Certificate() {
           <div className="certificate-product__details">
             <div><h1>Big 4 Auditor Financial Analyst</h1><p>Mulai transformasi dengan instruktur profesional, harga yang terjangkau, dan kurikulum terbaik</p></div>
             <a className="btn btn--outline" href={certificatePreview} download="Sertifikat-VideoBelajar.png">⇩ &nbsp; Download Sertifikat</a>
-            <p className="learning-instructor"><strong>Jenna Ortega</strong><span>Senior Accountant di <b>Gojek</b></span></p>
-            <p className="learning-rating">★★★☆☆ <span>3.5 (86)</span></p>
+            <div className="learning-instructor">
+              <img src={avatar} alt="" />
+              <span><strong>Jenna Ortega</strong><small>Senior Accountant di <b>Gojek</b></small></span>
+            </div>
+            <div className="learning-rating"><Rating value={3.5} /><span>3.5 (86)</span></div>
           </div>
         </section>
       </main>

@@ -2547,7 +2547,7 @@ ul {
 .learning-instructor img {
   width: 40px;
   height: 40px;
-  border-radius: 50%;
+  border-radius: 10px;
   object-fit: cover;
 }
 .learning-instructor span,
@@ -2559,11 +2559,17 @@ ul {
   color: #777;
 }
 .learning-rating {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin-top: 12px;
-  color: #ffbd00 !important;
-  font-size: 20px;
 }
-.learning-rating span {
+.learning-rating .rating__star,
+.learning-rating .rating__star img {
+  width: 20px;
+  height: 20px;
+}
+.learning-rating > span {
   color: #777;
   font-size: 13px;
   text-decoration: underline;

@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 
 const formatPrice = (price) => `Rp ${price / 1000}K`
 
-function Rating({ value }) {
+export function Rating({ value }) {
   return (
     <div className="rating" role="img" aria-label={`Rating ${value} dari 5`}>
       {Array.from({ length: 5 }, (_, index) => {
