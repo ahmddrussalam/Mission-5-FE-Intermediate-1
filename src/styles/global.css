@@ -3586,14 +3586,13 @@ ul {
     font-size: 20px;
   }
   .account-sidebar nav {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 4px;
-    padding: 8px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 16px;
   }
   .account-sidebar nav a {
-    padding: 10px 5px;
-    text-align: center;
-    font-size: 12px;
+    padding: 12px 14px;
+    font-size: 14px;
   }
   .profile-form {
     padding: 18px;
