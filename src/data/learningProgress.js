@@ -1,7 +1,16 @@
 import { useEffect, useState } from 'react'
 
-export const VIDEO_COUNT = 5
-export const MODULE_IDS = ['pretest', ...Array.from({ length: VIDEO_COUNT }, (_, index) => 'video-' + index), 'summary', 'quiz', 'exam']
+const videos = (from, count) => Array.from({ length: count }, (_, index) => ({ id: 'video-' + (from + index), kind: 'video' }))
+
+// Three "Introduction to HR" sections, 16 modules in total, as in the Figma sidebar.
+export const SECTIONS = [
+  { title: 'Introduction to HR', modules: [{ id: 'pretest', kind: 'pretest' }, ...videos(0, 5), { id: 'summary-0', kind: 'summary' }, { id: 'quiz', kind: 'quiz' }, { id: 'exam', kind: 'exam' }] },
+  { title: 'Introduction to HR', modules: [...videos(5, 3), { id: 'summary-1', kind: 'summary' }] },
+  { title: 'Introduction to HR', modules: [...videos(8, 2), { id: 'summary-2', kind: 'summary' }] },
+]
+export const MODULE_IDS = SECTIONS.flatMap((section) => section.modules.map((module) => module.id))
+export const VIDEO_COUNT = MODULE_IDS.filter((id) => id.startsWith('video-')).length
+export const SUMMARY_COUNT = MODULE_IDS.filter((id) => id.startsWith('summary-')).length
 export const PASSING_SCORE = 80
 
 const PROGRESS_EVENT = 'videobelajar:progress'
@@ -20,7 +29,8 @@ export function readDoneModules(courseId) {
   let visited = []
   try {
     const stored = JSON.parse(localStorage.getItem(progressKey(courseId)) || '[]')
-    if (Array.isArray(stored)) visited = stored.filter((id) => MODULE_IDS.includes(id))
+    // Older saves used 'summary' for the first section's summary.
+    if (Array.isArray(stored)) visited = stored.map((id) => id === 'summary' ? 'summary-0' : id).filter((id) => MODULE_IDS.includes(id))
   } catch {
     // Start from zero when storage is unavailable.
   }

@@ -4,14 +4,13 @@ import Footer from '../components/footer.jsx'
 import Navbar from '../components/navbar.jsx'
 import useIsMobile from '../hooks/useIsMobile.js'
 import { courses } from '../data/courses.jsx'
-import { MODULE_IDS, PASSING_SCORE, VIDEO_COUNT, markModuleDone, useDoneModules } from '../data/learningProgress.js'
+import { MODULE_IDS, PASSING_SCORE, SECTIONS, SUMMARY_COUNT, VIDEO_COUNT, markModuleDone, useDoneModules } from '../data/learningProgress.js'
 import avatar from '../assets/avatars/avatar-1.png'
 import certificatePreview from '../assets/images/certificate-preview.png'
 import quizSubmit from '../assets/images/quiz-submit.png'
 
 const courseName = 'Foundations of User Experience Design'
 const totalModules = MODULE_IDS.length
-const lessons = Array(VIDEO_COUNT).fill('Video: Introduction to HR')
 const questionText = 'Memikirkan dan mengantisipasi secara teliti adanya user secara tidak sengaja mengutak-atik konfigurasi, namun dapat diatasi dengan membuat default yang mengurangi kepanikan pada user adalah pengertian dari ...'
 const answersText = [
   'Memikirkan tentang default *',
@@ -57,31 +56,34 @@ function ModuleSidebar({ courseId, active }) {
   const status = (id, icon) => allDone || done.has(id)
     ? <span className="learning-module__check" aria-label="Selesai">✓</span>
     : <span className="learning-module__icon" aria-hidden="true">{icon}</span>
+  const moduleLink = (module) => {
+    if (module.kind === 'video') return { to: base + '?video=' + module.id.split('-')[1], icon: '▷', label: 'Video: Introduction to HR', meta: '12 Menit' }
+    if (module.kind === 'summary') return { to: base + '/summary?part=' + module.id.split('-')[1], icon: '▧', label: 'Rangkuman: Introduction to HR', meta: '12 Menit' }
+    if (module.kind === 'pretest') return { to: base + '/pretest/rules', icon: '▧', label: 'Pre-Test: Introduction to HR', meta: '10 Pertanyaan' }
+    if (module.kind === 'quiz') return { to: base + '/quiz/rules', icon: '♧', label: 'Quiz: Introduction to HR', meta: '10 Pertanyaan' }
+    return { to: base + '/exam/rules', icon: '▧', label: 'Ujian Akhir: Introduction to HR', meta: '10 Pertanyaan' }
+  }
   return (
     <aside className="learning-modules">
       <h2>Daftar Modul</h2>
-      <details open={!isMobile}>
-        <summary>Introduction to HR</summary>
-        <div className="learning-module-list">
-          <Link className={active === 'pretest' ? 'learning-module is-active' : 'learning-module'} to={base + '/pretest/rules'}>{status('pretest', '▧')}<span>Pre-Test: Introduction to HR<small>10 Pertanyaan</small></span></Link>
-          {lessons.map((lesson, index) => (
-            <Link className={active === 'video-' + index ? 'learning-module is-active' : 'learning-module'} to={base + '?video=' + index} key={lesson + index}>
-              {status('video-' + index, '▷')}<span>{lesson}<small>12 Menit</small></span>
-            </Link>
-          ))}
-          <Link className={active === 'summary' ? 'learning-module is-active' : 'learning-module'} to={base + '/summary'}>
-            {status('summary', '▧')}<span>Rangkuman: Introduction to HR<small>12 Menit</small></span>
-          </Link>
-          <Link className={active === 'quiz' ? 'learning-module is-active' : 'learning-module'} to={base + '/quiz/rules'}>
-            {status('quiz', '♧')}<span>Quiz: Introduction to HR<small>10 Pertanyaan</small></span>
-          </Link>
-          <Link className={active === 'exam' ? 'learning-module is-active' : 'learning-module'} to={base + '/exam/rules'}>
-            {status('exam', '▧')}<span>Ujian Akhir: Introduction to HR<small>10 Pertanyaan</small></span>
-          </Link>
-        </div>
-      </details>
-      <details><summary>Introduction to HR</summary></details>
-      <details><summary>Introduction to HR</summary></details>
+      {SECTIONS.map((section, sectionIndex) => {
+        const hasActive = section.modules.some((module) => module.id === active)
+        return (
+          <details key={sectionIndex} open={!isMobile && (hasActive || (sectionIndex === 0 && !SECTIONS.some((item) => item.modules.some((module) => module.id === active))))}>
+            <summary>{section.title}</summary>
+            <div className="learning-module-list">
+              {section.modules.map((module) => {
+                const { to, icon, label, meta } = moduleLink(module)
+                return (
+                  <Link className={active === module.id ? 'learning-module is-active' : 'learning-module'} to={to} key={module.id}>
+                    {status(module.id, icon)}<span>{label}<small>{meta}</small></span>
+                  </Link>
+                )
+              })}
+            </div>
+          </details>
+        )
+      })}
       <Link className="learning-review-link" to={base + '/review'}>☆ Beri Review & Rating</Link>
     </aside>
   )
@@ -111,7 +113,9 @@ function Player({ courseId, summary = false }) {
   const [searchParams] = useSearchParams()
   const requested = Number(searchParams.get('video'))
   const video = Number.isInteger(requested) && requested >= 0 && requested < VIDEO_COUNT ? requested : 0
-  const moduleId = summary ? 'summary' : 'video-' + video
+  const requestedPart = Number(searchParams.get('part'))
+  const part = Number.isInteger(requestedPart) && requestedPart >= 0 && requestedPart < SUMMARY_COUNT ? requestedPart : 0
+  const moduleId = summary ? 'summary-' + part : 'video-' + video
 
   useEffect(() => {
     markModuleDone(courseId, moduleId)
