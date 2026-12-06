@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import useIsMobile from '../hooks/useIsMobile.js'
-import userAvatar from '../assets/avatars/user.png'
+import { PHOTO_CHANGE_EVENT, readProfilePhoto } from '../data/profile.js'
 import logoutIcon from '../assets/icons/logout.svg'
 import menuIcon from '../assets/icons/menu.svg'
 import logo from '../assets/logo.svg'
@@ -17,6 +17,13 @@ export function NavbarMenu() {
   const menuRef = useRef(null)
   const navigate = useNavigate()
   const isMobile = useIsMobile()
+  const [avatar, setAvatar] = useState(readProfilePhoto)
+
+  useEffect(() => {
+    const handlePhotoChange = (event) => setAvatar(event.detail)
+    window.addEventListener(PHOTO_CHANGE_EVENT, handlePhotoChange)
+    return () => window.removeEventListener(PHOTO_CHANGE_EVENT, handlePhotoChange)
+  }, [])
 
   useEffect(() => {
     if (!isOpen) return
@@ -68,7 +75,7 @@ export function NavbarMenu() {
             aria-expanded={isOpen}
             aria-label="Menu akun"
           >
-            <img src={userAvatar} alt="" />
+            <img src={avatar} alt="" />
           </button>
         </>
       )}

@@ -3878,3 +3878,9 @@ ul {
     transition: none;
   }
 }
+
+.profile-photo-error {
+  margin-top: 6px;
+  color: #e5484d !important;
+  font-size: 13px;
+}

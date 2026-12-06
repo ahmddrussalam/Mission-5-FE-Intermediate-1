@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Footer from '../components/footer.jsx'
 import Navbar from '../components/navbar.jsx'
 import InputField, { PhoneField } from '../components/inputField.jsx'
-import user from '../assets/avatars/user.png'
+import { MAX_PHOTO_SIZE, readProfilePhoto, saveProfilePhoto } from '../data/profile.js'
 
 function AccountSidebar({ active }) {
   return (
@@ -23,12 +23,39 @@ export default function Profile() {
   const [saved, setSaved] = useState(false)
   const [gender, setGender] = useState('Perempuan')
   const [countryCode, setCountryCode] = useState('+62')
+  const [photo, setPhoto] = useState(readProfilePhoto)
+  const [photoError, setPhotoError] = useState('')
+  const photoInput = useRef(null)
+
+  const handlePhotoChange = (event) => {
+    const file = event.target.files[0]
+    event.target.value = ''
+    if (!file) return
+    if (!file.type.startsWith('image/')) return setPhotoError('File harus berupa gambar.')
+    if (file.size > MAX_PHOTO_SIZE) return setPhotoError('Ukuran foto maksimal 2 MB.')
+    const reader = new FileReader()
+    reader.onload = () => {
+      setPhoto(reader.result)
+      setPhotoError('')
+      saveProfilePhoto(reader.result)
+    }
+    reader.readAsDataURL(file)
+  }
   return <>
     <Navbar />
     <main className="container profile-page">
       <AccountSidebar active="profile" />
       <form className="content-panel profile-form" onSubmit={(event) => { event.preventDefault(); setSaved(true) }}>
-        <div className="profile-heading"><img src={user} alt="" /><div><h2>Jennie Ruby Jane</h2><p>rubyjane@gmail.com</p><button type="button">Ganti Foto Profil</button></div></div>
+        <div className="profile-heading">
+          <img src={photo} alt="Foto profil" />
+          <div>
+            <h2>Jennie Ruby Jane</h2>
+            <p>rubyjane@gmail.com</p>
+            <button type="button" onClick={() => photoInput.current.click()}>Ganti Foto Profil</button>
+            <input ref={photoInput} type="file" accept="image/*" hidden onChange={handlePhotoChange} />
+            {photoError && <p className="profile-photo-error" role="alert">{photoError}</p>}
+          </div>
+        </div>
         <div className="profile-fields">
           <label>Nama Lengkap<input required defaultValue="Jennie Ruby Jane" onChange={() => setSaved(false)} /></label>
           <label>E-Mail<input required type="email" defaultValue="rubyjane@gmail.com" onChange={() => setSaved(false)} /></label>
