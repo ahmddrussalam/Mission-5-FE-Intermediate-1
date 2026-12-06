@@ -20,8 +20,18 @@ const answersText = [
 ]
 const questions = Array.from({ length: 10 }, (_, index) => ({ number: index + 1, prompt: questionText, answers: answersText }))
 
-function LearningHeader({ completed = false, courseId }) {
+function hasPassedExam(courseId) {
+  try {
+    const stored = JSON.parse(localStorage.getItem('videobelajar-result-UjianAkhir-' + courseId) || 'null')
+    return Number.isInteger(stored?.score) && stored.score >= 80
+  } catch {
+    return false
+  }
+}
+
+function LearningHeader({ completed: forceCompleted = false, courseId }) {
   const [certificateOpen, setCertificateOpen] = useState(false)
+  const completed = forceCompleted || hasPassedExam(courseId)
   const doneModules = completed ? totalModules : 10
   const percent = Math.round((doneModules / totalModules) * 100)
   return (
