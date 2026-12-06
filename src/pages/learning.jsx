@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import Footer from '../components/footer.jsx'
 import Navbar from '../components/navbar.jsx'
 import { Rating } from '../components/courseCard.jsx'
 import useIsMobile from '../hooks/useIsMobile.js'
 import { courses } from '../data/courses.jsx'
-import { MODULE_IDS, PASSING_SCORE, SECTIONS, SUMMARY_COUNT, VIDEO_COUNT, markModuleDone, useDoneModules } from '../data/learningProgress.js'
+import { MODULE_IDS, PASSING_SCORE, SECTIONS, SUMMARY_COUNT, VIDEO_COUNT, markModuleDone, readDoneModules, useDoneModules } from '../data/learningProgress.js'
 import avatar from '../assets/avatars/avatar-1.png'
 import certificatePreview from '../assets/images/certificate-preview.png'
 import quizSubmit from '../assets/images/quiz-submit.png'
@@ -268,7 +268,7 @@ function Result({ courseId, pretest, exam, completed = false }) {
           <p>{passed ? (exam ? 'Modul sudah selesai.' : 'Saatnya memulai kelas!') : 'Pelajari kembali modul sebelumnya dan kerjakan kembali quiz ini!'}</p>
           {passed
             ? !pretest && <Link className="btn btn--primary" to={exam ? '/learn/' + courseId + '/done' : base}>Mulai Kelas</Link>
-            : <Link className="btn btn--outline" to={base}>⟳ &nbsp; Ulangi Quiz</Link>}
+            : <Link className="btn btn--outline" to={base}>⟳ &nbsp; Ulangi {pretest ? 'Pretest' : exam ? 'Ujian Akhir' : 'Quiz'}</Link>}
         </section>
       </main>
     </LearningShell>
@@ -302,7 +302,20 @@ function Done({ courseId }) {
   return <Result courseId={courseId} pretest={false} exam completed />
 }
 
-function Certificate() {
+function Certificate({ courseId }) {
+  if (!readDoneModules(courseId).has('exam')) {
+    return (
+      <>
+        <Navbar />
+        <main className="container empty-state">
+          <h1>Sertifikat belum tersedia</h1>
+          <p>Lulus Ujian Akhir dulu untuk mendapatkan sertifikat kelas ini.</p>
+          <Link className="btn btn--primary" to={'/learn/' + courseId + '/exam/rules'}>Kerjakan Ujian Akhir</Link>
+        </main>
+        <Footer />
+      </>
+    )
+  }
   return (
     <>
       <Navbar />
@@ -335,8 +348,8 @@ export default function Learning() {
   const pretest = pathname.includes('/pretest')
   const exam = pathname.includes('/exam')
   if (pathname.endsWith('/review')) return <Review courseId={courseId} />
-  if (pathname.endsWith('/certificate')) return <Certificate />
-  if (pathname.endsWith('/done')) return <Done courseId={courseId} />
+  if (pathname.endsWith('/certificate')) return <Certificate courseId={courseId} />
+  if (pathname.endsWith('/done')) return readDoneModules(courseId).has('exam') ? <Done courseId={courseId} /> : <Navigate to={'/learn/' + courseId + '/exam/result'} replace />
   if (pathname.endsWith('/summary')) return <Player courseId={courseId} summary />
   if (pathname.endsWith('/rules')) return <Rules courseId={courseId} pretest={pretest} exam={exam} />
   if (pathname.endsWith('/result')) return <Result courseId={courseId} pretest={pretest} exam={exam} />
