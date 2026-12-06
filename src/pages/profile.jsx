@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Footer from '../components/footer.jsx'
 import Navbar from '../components/navbar.jsx'
+import InputField, { PhoneField } from '../components/inputField.jsx'
 import user from '../assets/avatars/user.png'
 
 function AccountSidebar({ active }) {
@@ -20,6 +21,8 @@ function AccountSidebar({ active }) {
 
 export default function Profile() {
   const [saved, setSaved] = useState(false)
+  const [gender, setGender] = useState('Perempuan')
+  const [countryCode, setCountryCode] = useState('+62')
   return <>
     <Navbar />
     <main className="container profile-page">
@@ -29,7 +32,10 @@ export default function Profile() {
         <div className="profile-fields">
           <label>Nama Lengkap<input required defaultValue="Jennie Ruby Jane" onChange={() => setSaved(false)} /></label>
           <label>E-Mail<input required type="email" defaultValue="rubyjane@gmail.com" onChange={() => setSaved(false)} /></label>
-          <label className="profile-phone"><span>No. Hp</span><span><select aria-label="Kode negara" defaultValue="+62"><option>+62</option></select><input type="tel" defaultValue="81234567890" onChange={() => setSaved(false)} /></span></label>
+          <label>Jenis Kelamin<select value={gender} onChange={(event) => { setGender(event.target.value); setSaved(false) }}><option>Perempuan</option><option>Laki-laki</option></select></label>
+          <PhoneField label="No. Hp" countryCode={countryCode} onCountryCodeChange={setCountryCode} defaultValue="81234567890" onChange={() => setSaved(false)} />
+          <InputField label="Kata Sandi" type="password" defaultValue="howyoulikethat" onChange={() => setSaved(false)} />
+          <InputField label="Konfirmasi Password" type="password" defaultValue="howyoulikethat" onChange={() => setSaved(false)} />
         </div>
         <button className="btn btn--primary" type="submit">Simpan</button>
         {saved && <span className="profile-saved" role="status">Data tersimpan</span>}

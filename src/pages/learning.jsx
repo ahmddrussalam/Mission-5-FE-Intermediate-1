@@ -2,12 +2,14 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import Footer from '../components/footer.jsx'
 import Navbar from '../components/navbar.jsx'
+import useIsMobile from '../hooks/useIsMobile.js'
 import { courses } from '../data/courses.jsx'
 import avatar from '../assets/avatars/avatar-1.png'
 import certificatePreview from '../assets/images/certificate-preview.png'
 import quizSubmit from '../assets/images/quiz-submit.png'
 
 const courseName = 'Foundations of User Experience Design'
+const totalModules = 12
 const lessons = Array(5).fill('Video: Introduction to HR')
 const questionText = 'Memikirkan dan mengantisipasi secara teliti adanya user secara tidak sengaja mengutak-atik konfigurasi, namun dapat diatasi dengan membuat default yang mengurangi kepanikan pada user adalah pengertian dari ...'
 const answersText = [
@@ -19,21 +21,34 @@ const answersText = [
 const questions = Array.from({ length: 10 }, (_, index) => ({ number: index + 1, prompt: questionText, answers: answersText }))
 
 function LearningHeader({ completed = false, courseId }) {
+  const [certificateOpen, setCertificateOpen] = useState(false)
+  const doneModules = completed ? totalModules : 10
+  const percent = Math.round((doneModules / totalModules) * 100)
   return (
     <header className="learning-topbar">
       <Link to="/my-courses" className="learning-topbar__back"><span aria-hidden="true">←</span><span>{courseName}</span></Link>
-      {completed ? <Link className="learning-topbar__trophy" to={'/learn/' + courseId + '/certificate'} aria-label="Ambil Sertifikat">🏆 <span>⌄</span></Link> : <div className="learning-topbar__progress"><span /><strong>10/12</strong><span aria-hidden="true">⌄</span></div>}
+      <button className="learning-topbar__progress" type="button" aria-expanded={certificateOpen} aria-controls="certificate-progress" onClick={() => setCertificateOpen((open) => !open)}>
+        <span style={{ '--progress': percent + '%' }} /><strong>{doneModules}/{totalModules}</strong><span aria-hidden="true">⌄</span>
+      </button>
       <img className="learning-topbar__avatar" src={avatar} alt="Profil" />
+      {certificateOpen && <section className="certificate-popover" id="certificate-progress" role="dialog" aria-labelledby="certificate-progress-title">
+        <h2 id="certificate-progress-title">{percent}% Modul Telah Selesai</h2>
+        <p>{completed ? 'Semua modul sudah selesai. Sertifikat kelas Anda siap diunduh.' : 'Selesaikan Semua Modul Untuk Mendapatkan Sertifikat'}</p>
+        {completed
+          ? <Link className="btn btn--primary" to={'/learn/' + courseId + '/certificate'}>Ambil Sertifikat</Link>
+          : <button className="btn btn--outline" type="button" disabled>Ambil Sertifikat</button>}
+      </section>}
     </header>
   )
 }
 
 function ModuleSidebar({ courseId, active }) {
   const base = '/learn/' + courseId
+  const isMobile = useIsMobile()
   return (
     <aside className="learning-modules">
       <h2>Daftar Modul</h2>
-      <details open>
+      <details open={!isMobile}>
         <summary>Introduction to HR</summary>
         <div className="learning-module-list">
           <Link className={active === 'pretest' ? 'learning-module is-active' : 'learning-module'} to={base + '/pretest/rules'}><span className="learning-module__icon">▧</span><span>Pre-Test: Introduction to HR<small>10 Pertanyaan</small></span></Link>
@@ -219,8 +234,8 @@ function Result({ courseId, pretest, exam, completed = false }) {
           <div className="result-table">
             <div><span>Nilai</span><strong className={passed ? 'pass' : 'retry'}>{result.score}</strong></div>
             <div><span>Soal</span><strong>10</strong></div>
-            <div><span>Benar</span><strong>● {result.correct ?? 0}</strong></div>
-            <div><span>Salah</span><strong>● {result.total - (result.correct ?? 0)}</strong></div>
+            <div><span>Benar</span><strong><span className="result-table__indicator result-table__indicator--pass" aria-hidden="true">✓</span> {result.correct ?? 0}</strong></div>
+            <div><span>Salah</span><strong><span className="result-table__indicator result-table__indicator--retry" aria-hidden="true">×</span> {result.total - (result.correct ?? 0)}</strong></div>
           </div>
           <h2>{passed ? 'Selesai!' : 'Sedikit Lagi!'}</h2>
           <p>{passed ? (pretest ? 'Pretest sudah selesai dan kami sudah mengetahui progresmu.' : exam ? 'Ujian Akhir sudah selesai.' : 'Quiz sudah selesai.') : 'Kamu sudah menyelesaikan quiz dengan baik namun nilaimu belum cukup untuk melanjutkan materi.'}</p>
@@ -230,7 +245,6 @@ function Result({ courseId, pretest, exam, completed = false }) {
             : <Link className="btn btn--outline" to={base}>⟳ &nbsp; Ulangi Quiz</Link>}
         </section>
       </main>
-      {completed && <section className="certificate-popover"><h2>Modul sudah selesai</h2><p>16 dari 16 modul telah selesai, silahkan download sertifikat</p><Link className="btn btn--primary" to={'/learn/' + courseId + '/certificate'}>Ambil Sertifikat</Link></section>}
     </LearningShell>
   )
 }

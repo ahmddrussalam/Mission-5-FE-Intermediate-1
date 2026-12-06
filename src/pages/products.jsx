@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import Footer from '../components/footer.jsx'
 import Navbar from '../components/navbar.jsx'
 import CourseCard from '../components/courseCard.jsx'
+import useIsMobile from '../hooks/useIsMobile.js'
 import { courses } from '../data/courses.jsx'
 
 const studyFilters = [
@@ -17,6 +18,7 @@ const durations = [
 ]
 
 export default function Products() {
+  const isMobile = useIsMobile()
   const [categories, setCategories] = useState([])
   const [prices, setPrices] = useState([])
   const [query, setQuery] = useState('')
@@ -52,9 +54,9 @@ export default function Products() {
       <div className="products-layout">
         <aside className="product-filters">
           <div className="product-filters__heading"><strong>Filter</strong><button type="button" onClick={reset}>Reset</button></div>
-          <details className="product-filter-group" open><summary>Bidang Studi</summary><div className="product-filter-options" role="group" aria-label="Bidang Studi">{studyFilters.map(({ label, value }) => <label key={label}><input type="checkbox" checked={categories.includes(value)} onChange={() => toggle(value, categories, setCategories)} />{label}</label>)}</div></details>
-          <details className="product-filter-group" open><summary>Harga</summary><div className="product-filter-options" role="group" aria-label="Harga">{studyFilters.map(({ label, value }) => <label key={label}><input type="checkbox" checked={prices.includes(value)} onChange={() => toggle(value, prices, setPrices)} />{label}</label>)}</div></details>
-          <details className="product-filter-group" open><summary>Durasi</summary><div className="product-filter-options" role="radiogroup" aria-label="Durasi">{durations.map(({ label, value }) => <label key={value}><input type="radio" name="duration" checked={duration === value} onChange={() => setDuration(value)} />{label}</label>)}</div></details>
+          <details className="product-filter-group" open={!isMobile}><summary>Bidang Studi</summary><div className="product-filter-options" role="group" aria-label="Bidang Studi">{studyFilters.map(({ label, value }) => <label key={label}><input type="checkbox" checked={categories.includes(value)} onChange={() => toggle(value, categories, setCategories)} />{label}</label>)}</div></details>
+          <details className="product-filter-group" open={!isMobile}><summary>Harga</summary><div className="product-filter-options" role="group" aria-label="Harga">{studyFilters.map(({ label, value }) => <label key={label}><input type="checkbox" checked={prices.includes(value)} onChange={() => toggle(value, prices, setPrices)} />{label}</label>)}</div></details>
+          <details className="product-filter-group" open={!isMobile}><summary>Durasi</summary><div className="product-filter-options" role="radiogroup" aria-label="Durasi">{durations.map(({ label, value }) => <label key={value}><input type="radio" name="duration" checked={duration === value} onChange={() => setDuration(value)} />{label}</label>)}</div></details>
         </aside>
         <div className="products-main">
           <div className="products-toolbar__controls">

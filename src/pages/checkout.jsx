@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import logo from '../assets/logo.svg'
 import { courses } from '../data/courses.jsx'
 import { saveOrder } from '../data/orders.js'
+import useIsMobile from '../hooks/useIsMobile.js'
 import bcaLogo from '../assets/images/payment-brands/figma-bca.png'
 import bcaWordmark from '../assets/images/payment-brands/figma-bca-wordmark.png'
 import bniLogo from '../assets/images/payment-brands/figma-bni.png'
@@ -215,8 +216,9 @@ function PaymentLogo({ name, display = 'symbol' }) {
 }
 
 function PaymentChoices({ method, onChange, collapsed = false }) {
+  const isMobile = useIsMobile()
   return Object.entries(methods).map(([group, options]) => (
-    <details className="payment-choice-group" key={group} open={!collapsed}>
+    <details className="payment-choice-group" key={group} open={!collapsed && (!isMobile || group === method || options.includes(method))}>
       <summary>{group}</summary>
       <div className={group === 'Kartu Kredit/Debit' ? 'payment-choice-options payment-choice-options--cards' : 'payment-choice-options'}>
         {group === 'Kartu Kredit/Debit' ? (
@@ -247,6 +249,7 @@ export default function Checkout() {
   const isPaying = path.endsWith('/pay')
   const isChanging = path.endsWith('/change-method')
   const requestedMethod = searchParams.get('method')
+  const isMobile = useIsMobile()
   const availableMethods = [...Object.values(methods).flat(), 'Kartu Kredit/Debit']
   const [method, setMethod] = useState(availableMethods.includes(requestedMethod) ? requestedMethod : 'Bank BCA')
   const [copied, setCopied] = useState(false)
@@ -288,7 +291,7 @@ export default function Checkout() {
           </section>
           <section className="content-panel">
             <h2>Tata Cara Pembayaran</h2>
-            {paymentInstructionSections(method).map(({ title, steps }) => <details className="payment-help" key={title} open><summary>{title}</summary><ol>{steps.map((step) => <li key={step}>{step}</li>)}</ol></details>)}
+            {paymentInstructionSections(method).map(({ title, steps }) => <details className="payment-help" key={title} open={!isMobile}><summary>{title}</summary><ol>{steps.map((step) => <li key={step}>{step}</li>)}</ol></details>)}
           </section>
         </> : isChanging ? <>
           <section className="content-panel">

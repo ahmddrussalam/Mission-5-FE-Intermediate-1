@@ -2,6 +2,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import Footer from '../components/footer.jsx'
 import Navbar from '../components/navbar.jsx'
 import Button from '../components/button.jsx'
+import useIsMobile from '../hooks/useIsMobile.js'
 import { courses } from '../data/courses.jsx'
 import hero from '../assets/images/hero.jpg'
 import avatar from '../assets/avatars/avatar-1.png'
@@ -22,6 +23,7 @@ function TutorCard() {
 export default function CourseDetail() {
   const { courseId } = useParams()
   const navigate = useNavigate()
+  const isMobile = useIsMobile()
   const course = courses.find((item) => item.id === Number(courseId))
   if (!course) return <main className="container empty-state"><h1>Kelas tidak ditemukan</h1><Link to="/courses">Lihat semua kelas</Link></main>
 
@@ -38,7 +40,7 @@ export default function CourseDetail() {
           <section className="content-panel"><h2>Belajar bersama Tutor Profesional</h2><div className="detail-people"><TutorCard /><TutorCard /></div></section>
           <section className="content-panel">
             <h2>Kamu akan Mempelajari</h2>
-            <details className="curriculum-section" open><summary>Introduction to Course 1: Foundations of User Experience Design</summary>
+            <details className="curriculum-section" open={!isMobile}><summary>Introduction to Course 1: Foundations of User Experience Design</summary>
               <div className="lesson-row"><span>The basics of user experience design</span><small>Video &nbsp; ◷ 12 Menit</small></div>
               <div className="lesson-row"><span>Jobs in the field of user experience</span><small>Video &nbsp; ◷ 12 Menit</small></div>
               <div className="lesson-row"><span>The product development life cycle</span><small>Video &nbsp; ◷ 12 Menit</small></div>

@@ -438,12 +438,14 @@ ul {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  min-width: 0;
   gap: 16px;
 }
 
 .course-card__rating {
   display: flex;
   align-items: center;
+  min-width: 0;
   gap: 8px;
 }
 
@@ -455,6 +457,7 @@ ul {
 }
 
 .course-card__price {
+  flex-shrink: 0;
   font-family: var(--font-heading);
   font-weight: 600;
   font-size: 24px;
@@ -1558,10 +1561,12 @@ ul {
 
 .profile-form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 
 .profile-form label {
+  min-width: 0;
   display: grid;
   gap: 6px;
   color: var(--color-text-secondary);
@@ -2224,7 +2229,7 @@ ul {
   .transaction-page,
   .orders-page,
   .profile-page {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .course-purchase-card,
@@ -2384,12 +2389,17 @@ ul {
 .learning-topbar__progress {
   margin-left: auto;
   color: var(--learning-green);
+  padding: 8px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
 }
 .learning-topbar__progress > span:first-child {
   width: 150px;
   height: 10px;
   border-radius: 9px;
-  background: linear-gradient(90deg, #ffbd3a 70%, #fff4d7 70%);
+  background: linear-gradient(90deg, #ffbd3a var(--progress, 70%), #fff4d7 var(--progress, 70%));
 }
 .learning-topbar__avatar {
   width: 42px;
@@ -2974,6 +2984,11 @@ ul {
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .learning-footer a span:not([aria-hidden="true"]) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .learning-player .learning-video {
     width: 100%;
     max-height: none;
@@ -3033,12 +3048,13 @@ ul {
     font-size: 13px;
   }
   .quiz-actions {
+    flex-direction: column;
     gap: 10px;
     padding-top: 18px;
   }
   .quiz-actions .btn {
     min-width: 0;
-    flex: 1;
+    width: 100%;
     padding-inline: 10px;
     font-size: 12px;
   }
@@ -3050,6 +3066,9 @@ ul {
   }
   .learning-modal {
     padding: 22px 16px;
+  }
+  .learning-modal > div:last-child {
+    flex-direction: column;
   }
   .learning-modal > img {
     height: 180px;
@@ -3063,6 +3082,9 @@ ul {
   .result-table > div {
     padding: 7px 5px;
     font-size: 10px;
+  }
+  .result-table {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .result-table strong {
     font-size: 15px;
@@ -3328,7 +3350,7 @@ ul {
 }
 .profile-fields {
   display: grid;
-  grid-template-columns: 1.1fr 1.1fr 90px 0.7fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   align-items: end;
   margin-top: 24px;
@@ -3339,14 +3361,26 @@ ul {
   color: var(--color-primary);
   font-size: 14px;
 }
-.profile-fields input,
-.profile-fields select {
+.profile-fields > label > input,
+.profile-fields > label > select,
+.profile-phone > span:last-child input,
+.profile-phone > span:last-child select {
   width: 100%;
   min-width: 0;
   height: 48px;
   padding: 0 12px;
   border: 1px solid var(--color-border);
   border-radius: 8px;
+  color: var(--color-text-primary);
+}
+.profile-fields .field__label {
+  color: var(--color-primary);
+}
+.profile-fields .field__control {
+  border-radius: 8px;
+}
+.profile-fields .field__input {
+  color: var(--color-text-primary);
 }
 .profile-phone > span:last-child {
   display: flex;
@@ -3431,6 +3465,11 @@ ul {
 }
 .order-card__course {
   grid-template-columns: 56px minmax(0, 1fr) minmax(110px, 165px);
+  min-width: 0;
+}
+.order-card__course > strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .order-card__course > span {
   display: grid;
@@ -3485,6 +3524,8 @@ ul {
   font-size: 13px;
 }
 .class-progress-card__top > span {
+  flex-shrink: 0;
+  white-space: nowrap;
   padding: 6px 10px;
   border-radius: 12px;
   background: #fff5d8;
@@ -3545,7 +3586,7 @@ ul {
     font-size: 20px;
   }
   .account-sidebar nav {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 4px;
     padding: 8px;
   }
@@ -3562,8 +3603,12 @@ ul {
     height: 64px;
   }
   .profile-fields {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
+  }
+  .profile-form > .btn {
+    justify-self: stretch;
+    width: 100%;
   }
   .orders-toolbar,
   .class-toolbar {
@@ -3608,15 +3653,33 @@ ul {
     font-size: 15px;
   }
   .class-progress-card__bottom {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
     padding: 12px;
   }
   .class-progress-card__bottom > div {
-    flex-basis: 100%;
-    order: 3;
+    min-width: 48px;
   }
   .class-progress-card__bottom .btn {
+    grid-column: 1 / -1;
+    justify-self: start;
     font-size: 11px;
+  }
+}
+
+@media (max-width: 480px) {
+  .course-card__footer {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .course-card__rating {
+    gap: 4px;
+  }
+
+  .course-card__price {
+    font-size: clamp(16px, 4.8vw, 18px);
   }
 }
 .learning-topbar__trophy {
@@ -3633,9 +3696,9 @@ ul {
   position: fixed;
   z-index: 30;
   top: 80px;
-  right: max(24px, calc((100vw - 760px) / 2));
-  width: min(480px, calc(100vw - 32px));
-  padding: 24px;
+  right: 94px;
+  width: min(270px, calc(100vw - 32px));
+  padding: 16px;
   border-radius: 4px;
   background: white;
   box-shadow: 0 8px 28px rgba(0, 0, 0, .18);
@@ -3643,14 +3706,50 @@ ul {
 .certificate-popover h2 {
   padding-bottom: 14px;
   border-bottom: 1px solid var(--color-border);
-  font-size: 18px;
+  font-size: 14px;
 }
 .certificate-popover p {
-  margin-block: 16px;
+  margin-block: 10px;
   color: var(--color-text-secondary);
+  font-size: 12px;
 }
 .certificate-popover .btn {
   width: 100%;
+  min-height: 32px;
+  padding: 6px 12px;
+  font-size: 12px;
+}
+.certificate-popover .btn:disabled {
+  border-color: #bdbdbd;
+  background: #bdbdbd;
+  color: #fff;
+  cursor: not-allowed;
+}
+@media (max-width: 480px) {
+  .certificate-popover {
+    top: 64px;
+    right: 12px;
+    width: min(270px, calc(100vw - 24px));
+  }
+  .certificate-popover p {
+    font-size: 12px;
+  }
+}
+.result-table__indicator {
+  display: inline-grid;
+  width: 16px;
+  height: 16px;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1;
+}
+.result-table__indicator--pass {
+  background: #34cd94;
+}
+.result-table__indicator--retry {
+  background: #ff5c2b;
 }
 .product-filter-group input[type="checkbox"] {
   accent-color: var(--color-primary);
