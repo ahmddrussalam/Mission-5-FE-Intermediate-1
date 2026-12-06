@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import Footer from '../components/footer.jsx'
 import Navbar from '../components/navbar.jsx'
 import InputField, { PhoneField } from '../components/inputField.jsx'
-import { MAX_PHOTO_SIZE, readProfilePhoto, saveProfilePhoto } from '../data/profile.js'
+import { MAX_PHOTO_SIZE, readProfile, readProfilePhoto, saveProfile, saveProfilePhoto } from '../data/profile.js'
 
 function AccountSidebar({ active }) {
   return (
@@ -21,8 +21,10 @@ function AccountSidebar({ active }) {
 
 export default function Profile() {
   const [saved, setSaved] = useState(false)
-  const [gender, setGender] = useState('Perempuan')
-  const [countryCode, setCountryCode] = useState('+62')
+  const [profile, setProfile] = useState(readProfile)
+  const [form, setForm] = useState(profile)
+  const [passwords, setPasswords] = useState({ password: 'howyoulikethat', confirm: 'howyoulikethat' })
+  const [formError, setFormError] = useState('')
   const [photo, setPhoto] = useState(readProfilePhoto)
   const [photoError, setPhotoError] = useState('')
   const photoInput = useRef(null)
@@ -41,28 +43,52 @@ export default function Profile() {
     }
     reader.readAsDataURL(file)
   }
+
+  const updateField = (field) => (event) => {
+    setForm((current) => ({ ...current, [field]: event.target.value }))
+    setSaved(false)
+  }
+  const updatePassword = (field) => (event) => {
+    setPasswords((current) => ({ ...current, [field]: event.target.value }))
+    setSaved(false)
+  }
+
+  const handleSubmit = (event) => {
+    event.preventDefault()
+    if (passwords.password !== passwords.confirm) {
+      setFormError('Konfirmasi password tidak sama dengan kata sandi.')
+      return
+    }
+    const nextProfile = { ...form, name: form.name.trim(), email: form.email.trim(), phone: form.phone.trim() }
+    saveProfile(nextProfile)
+    setProfile(nextProfile)
+    setForm(nextProfile)
+    setFormError('')
+    setSaved(true)
+  }
+
   return <>
     <Navbar />
     <main className="container profile-page">
       <AccountSidebar active="profile" />
-      <form className="content-panel profile-form" onSubmit={(event) => { event.preventDefault(); setSaved(true) }}>
+      <form className="content-panel profile-form" onSubmit={handleSubmit}>
         <div className="profile-heading">
           <img src={photo} alt="Foto profil" />
           <div>
-            <h2>Jennie Ruby Jane</h2>
-            <p>rubyjane@gmail.com</p>
+            <h2>{profile.name}</h2>
+            <p>{profile.email}</p>
             <button type="button" onClick={() => photoInput.current.click()}>Ganti Foto Profil</button>
             <input ref={photoInput} type="file" accept="image/*" hidden onChange={handlePhotoChange} />
             {photoError && <p className="profile-photo-error" role="alert">{photoError}</p>}
           </div>
         </div>
         <div className="profile-fields">
-          <label>Nama Lengkap<input required defaultValue="Jennie Ruby Jane" onChange={() => setSaved(false)} /></label>
-          <label>E-Mail<input required type="email" defaultValue="rubyjane@gmail.com" onChange={() => setSaved(false)} /></label>
-          <label>Jenis Kelamin<select value={gender} onChange={(event) => { setGender(event.target.value); setSaved(false) }}><option>Perempuan</option><option>Laki-laki</option></select></label>
-          <PhoneField label="No. Hp" countryCode={countryCode} onCountryCodeChange={setCountryCode} defaultValue="81234567890" onChange={() => setSaved(false)} />
-          <InputField label="Kata Sandi" type="password" defaultValue="howyoulikethat" onChange={() => setSaved(false)} />
-          <InputField label="Konfirmasi Password" type="password" defaultValue="howyoulikethat" onChange={() => setSaved(false)} />
+          <label>Nama Lengkap<input required value={form.name} onChange={updateField('name')} /></label>
+          <label>E-Mail<input required type="email" value={form.email} onChange={updateField('email')} /></label>
+          <label>Jenis Kelamin<select value={form.gender} onChange={updateField('gender')}><option>Perempuan</option><option>Laki-laki</option></select></label>
+          <PhoneField label="No. Hp" required countryCode={form.countryCode} onCountryCodeChange={(countryCode) => { setForm((current) => ({ ...current, countryCode })); setSaved(false) }} value={form.phone} onChange={updateField('phone')} />
+          <InputField label="Kata Sandi" type="password" required value={passwords.password} onChange={updatePassword('password')} />
+          <InputField label="Konfirmasi Password" type="password" required value={passwords.confirm} onChange={updatePassword('confirm')} error={formError} />
         </div>
         <button className="btn btn--primary" type="submit">Simpan</button>
         {saved && <span className="profile-saved" role="status">Data tersimpan</span>}
