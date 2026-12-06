@@ -3771,20 +3771,14 @@ ul {
     width: 64%;
   }
 }
-.transaction-menu {
-  display: none;
-  border: 0;
-  background: transparent;
-  font-size: 22px;
-}
 @media (max-width: 768px) {
   .transaction-header {
+    position: relative;
+    z-index: 50;
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 12px;
-  }
-  .transaction-menu {
-    display: block;
+    background: var(--color-white);
   }
   .transaction-steps {
     grid-column: 1 / -1;

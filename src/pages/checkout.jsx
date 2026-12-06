@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import logo from '../assets/logo.svg'
 import { courses } from '../data/courses.jsx'
 import { saveOrder } from '../data/orders.js'
 import useIsMobile from '../hooks/useIsMobile.js'
+import TransactionHeader from '../components/transactionHeader.jsx'
 import bcaLogo from '../assets/images/payment-brands/figma-bca.png'
 import bcaWordmark from '../assets/images/payment-brands/figma-bca-wordmark.png'
 import bniLogo from '../assets/images/payment-brands/figma-bni.png'
@@ -159,22 +159,6 @@ const paymentLogos = {
   JCB: { image: jcbLogo, key: 'jcb' },
 }
 const rupiah = (value) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value)
-
-function TransactionHeader({ current }) {
-  const steps = ['Pilih Metode', 'Bayar', 'Selesai']
-  return (
-    <header className="transaction-header">
-      <Link to="/home" aria-label="Kembali ke beranda"><img src={logo} alt="videobelajar" /></Link>
-      <ol className="transaction-steps">
-        {steps.map((step, index) => (
-          <li className={index <= current ? 'is-active' : ''} key={step}>
-            <span>{index < current ? '✓' : index + 1}</span>{step}
-          </li>
-        ))}
-      </ol>
-    </header>
-  )
-}
 
 function CourseSummary({ course }) {
   return (
