@@ -241,7 +241,7 @@ function Result({ courseId, pretest, exam, completed = false }) {
           <p>{passed ? (pretest ? 'Pretest sudah selesai dan kami sudah mengetahui progresmu.' : exam ? 'Ujian Akhir sudah selesai.' : 'Quiz sudah selesai.') : 'Kamu sudah menyelesaikan quiz dengan baik namun nilaimu belum cukup untuk melanjutkan materi.'}</p>
           <p>{passed ? (exam ? 'Modul sudah selesai.' : 'Saatnya memulai kelas!') : 'Pelajari kembali modul sebelumnya dan kerjakan kembali quiz ini!'}</p>
           {passed
-            ? <Link className="btn btn--primary" to={exam ? '/learn/' + courseId + '/done' : base}>Mulai Kelas</Link>
+            ? !pretest && <Link className="btn btn--primary" to={exam ? '/learn/' + courseId + '/done' : base}>Mulai Kelas</Link>
             : <Link className="btn btn--outline" to={base}>⟳ &nbsp; Ulangi Quiz</Link>}
         </section>
       </main>
